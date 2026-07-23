@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+      xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+            android:id="@+id/action_disassemble"
+            android:title="Disassemble"
+            app:showAsAction="never" />
+
+    <item
+            android:id="@+id/action_new_file"
+            android:title="New file"
+            app:showAsAction="never" />
+
+    <item
+            android:id="@+id/action_clear_console"
+            android:title="Clear Console"
+            app:showAsAction="never" />
+
+    <item
+            android:id="@+id/action_scan_qr"
+            android:title="Scan binary QR"
+            app:showAsAction="never" />
+
+    <!-- Add more menu items here -->
+
+</menu>

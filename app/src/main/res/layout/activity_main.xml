@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+        xmlns:android="http://schemas.android.com/apk/res/android"
+        xmlns:tools="http://schemas.android.com/tools"
+        xmlns:app="http://schemas.android.com/apk/res-auto"
+        android:id="@+id/main"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        tools:context=".MainActivity">
+
+    <!-- Top toolbar: Compile / Run / Docs / (add more here) -->
+    <HorizontalScrollView
+            android:id="@+id/toolbarScroll"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:scrollbars="none"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent">
+
+        <LinearLayout
+                android:id="@+id/toolbarLayout"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:paddingTop="6dp"
+                android:paddingBottom="6dp">
+
+            <Button
+                    android:id="@+id/btnCompile"
+                    style="?android:attr/buttonStyleSmall"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:text="Compile" />
+
+            <Button
+                    android:id="@+id/btnRun"
+                    style="?android:attr/buttonStyleSmall"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:text="Run" />
+
+            <Button
+                    android:id="@+id/btnDocs"
+                    style="?android:attr/buttonStyleSmall"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:text="Docs" />
+
+            <!-- Add more toolbar buttons here, same style, unique @+id -->
+
+        </LinearLayout>
+    </HorizontalScrollView>
+
+    <View
+            android:id="@+id/toolbarDivider"
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:background="?android:attr/listDivider"
+            app:layout_constraintTop_toBottomOf="@id/toolbarScroll"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Editor: ~2/3 of remaining space -->
+    <EditText
+            android:id="@+id/editorField"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:background="@android:color/transparent"
+            android:fontFamily="monospace"
+            android:gravity="top|start"
+            android:hint="# Lumen source"
+            android:inputType="textMultiLine|textNoSuggestions"
+            android:padding="12dp"
+            android:scrollbars="vertical"
+            android:textSize="14sp"
+            android:autofillHints=""
+            app:layout_constraintTop_toBottomOf="@id/toolbarDivider"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintBottom_toTopOf="@id/consoleDivider"
+            app:layout_constraintVertical_weight="2"
+            app:layout_constraintVertical_chainStyle="spread" />
+
+    <View
+            android:id="@+id/consoleDivider"
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:background="?android:attr/listDivider"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/editorField"
+            app:layout_constraintBottom_toTopOf="@id/consoleScroll" />
+
+    <!-- Console output: ~1/3 of remaining space -->
+    <ScrollView
+            android:id="@+id/consoleScroll"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:background="#1E1E1E"
+            app:layout_constraintTop_toBottomOf="@id/consoleDivider"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintVertical_weight="1">
+
+        <TextView
+                android:id="@+id/consoleOutput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:padding="10dp"
+                android:textColor="#D4D4D4"
+                android:textIsSelectable="true"
+                android:textSize="12sp"
+                tools:text="Ready" />
+
+    </ScrollView>
+
+</androidx.constraintlayout.widget.ConstraintLayout>
