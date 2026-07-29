@@ -1,5 +1,7 @@
 package com.spikest3r.lumenruntime
 
+import android.Manifest
+import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Bundle
@@ -16,11 +18,20 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.net.toUri
 import android.app.AlertDialog
+import android.content.Context
+import android.content.IntentFilter
 import android.graphics.Typeface
+import android.os.BatteryManager
+import android.os.Build
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import android.text.method.ScrollingMovementMethod
 import android.util.Log
 import android.widget.HorizontalScrollView
 import android.widget.ScrollView
+import androidx.annotation.RequiresPermission
+import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
     companion object {
@@ -199,11 +210,12 @@ class MainActivity : AppCompatActivity() {
 
     fun onVmPrint(text: String) {
         runOnUiThread {
-            if (consoleLineCount <= maxConsoleLines) {
-                consoleLineCount += text.count { it == '\n' } + 1
+            val lineCount = text.count { it == '\n' } + 1
+            if (lineCount <= maxConsoleLines) {
+                consoleLineCount = lineCount
                 consoleOutput.text = text
             } else {
-                if(isRunning) {
+                if (isRunning) {
                     Log.d("LumenOutput", "reached limit")
                     isRunning = false
                     LumenBridge.nativeRequestStop()
@@ -230,6 +242,53 @@ class MainActivity : AppCompatActivity() {
                     nativeOnStringInputResult(null)
                 }
                 .show()
+        }
+    }
+
+    fun toast(message: String) {
+        runOnUiThread {
+            Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    @RequiresPermission(Manifest.permission.VIBRATE)
+    @SuppressLint("ServiceCast")
+    fun vibrate(millis: Long) {
+        val manager = applicationContext.getSystemService(VIBRATOR_MANAGER_SERVICE) as VibratorManager
+        val vibrator = manager.defaultVibrator
+        vibrator.vibrate(VibrationEffect.createOneShot(millis, VibrationEffect.DEFAULT_AMPLITUDE))
+    }
+
+    fun batteryLevel(): Int {
+        val intentFilter = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
+        val batteryStatus = applicationContext.registerReceiver(null, intentFilter)
+
+        val level = batteryStatus?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+        val scale = batteryStatus?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
+
+        return if (level == -1 || scale == -1) -1 else (level * 100 / scale)
+    }
+
+    fun deviceInfo(): String {
+        return buildString {
+            appendLine("Manufacturer: ${Build.MANUFACTURER}")
+            appendLine("Brand: ${Build.BRAND}")
+            appendLine("Model: ${Build.MODEL}")
+            appendLine("Device: ${Build.DEVICE}")
+            appendLine("Product: ${Build.PRODUCT}")
+            appendLine("Board: ${Build.BOARD}")
+            appendLine("Hardware: ${Build.HARDWARE}")
+
+            appendLine("Android: ${Build.VERSION.RELEASE}")
+            appendLine("SDK: ${Build.VERSION.SDK_INT}")
+            appendLine("Codename: ${Build.VERSION.CODENAME}")
+
+            appendLine("ABI: ${Build.SUPPORTED_ABIS.joinToString()}")
+
+            appendLine("Language: ${Locale.getDefault().language}")
+            appendLine("Country: ${Locale.getDefault().country}")
+
+            appendLine("Fingerprint: ${Build.FINGERPRINT}")
         }
     }
 
