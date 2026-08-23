@@ -148,7 +148,7 @@ int execute(
         auto it = funcMap.find(functionIndex);
         if (it != funcMap.end()) {
             try {
-                it->second(execData->stack, execData->variables);
+                it->second(execData);
             } catch(std::exception& s) {
                 std::cerr << "Function error\n" << s.what() << std::endl;
                 execData->halt = true;

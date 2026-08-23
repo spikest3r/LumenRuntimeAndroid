@@ -59,6 +59,18 @@ class QrScanActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_qr_scan)
 
+        // Clean up stale QR scan files from previous incomplete sessions
+        val qrScanDir = File(cacheDir, "qr_scans")
+        if (qrScanDir.exists() && qrScanDir.isDirectory) {
+            qrScanDir.listFiles()?.forEach { file ->
+                try {
+                    file.delete()
+                } catch (e: Exception) {
+                    // Ignore cleanup errors
+                }
+            }
+        }
+
         statusText = findViewById(R.id.statusText)
         scanNextButton = findViewById(R.id.scanNextButton)
         finishButton = findViewById(R.id.finishButton)
@@ -140,28 +152,61 @@ class QrScanActivity : AppCompatActivity() {
 
         if (bitmap == null) {
             Toast.makeText(this, "Could not read captured image", Toast.LENGTH_SHORT).show()
+            // Delete the photo file if it was from our managed camera/gallery
+            if (uri == pendingPhotoUri) {
+                try {
+                    pendingPhotoFile.delete()
+                } catch (e: Exception) {
+                    // Ignore cleanup errors
+                }
+            }
             return
         }
 
         val image = InputImage.fromBitmap(bitmap, 0)
         barcodeScanner.process(image)
             .addOnSuccessListener { barcodes: List<Barcode> ->
-                if (barcodes.isEmpty()) {
-                    Toast.makeText(this, "No QR code found in that photo, try again", Toast.LENGTH_SHORT).show()
-                    return@addOnSuccessListener
+                try {
+                    if (barcodes.isEmpty()) {
+                        Toast.makeText(this, "No QR code found in that photo, try again", Toast.LENGTH_SHORT).show()
+                        return@addOnSuccessListener
+                    }
+                    var anyAccepted = false
+                    for (barcode in barcodes) {
+                        val raw = barcode.rawValue ?: continue
+                        if (reconstructor.addPayload(raw)) anyAccepted = true
+                    }
+                    if (!anyAccepted) {
+                        Toast.makeText(this, "QR found but payload wasn't a recognized chunk", Toast.LENGTH_SHORT).show()
+                    }
+                    updateStatus()
+                } finally {
+                    // Clean up resources: Bitmap and photo file
+                    // Must recycle after ML Kit callbacks complete (not before)
+                    bitmap.recycle()
+                    if (uri == pendingPhotoUri) {
+                        try {
+                            pendingPhotoFile.delete()
+                        } catch (e: Exception) {
+                            // Ignore cleanup errors
+                        }
+                    }
                 }
-                var anyAccepted = false
-                for (barcode in barcodes) {
-                    val raw = barcode.rawValue ?: continue
-                    if (reconstructor.addPayload(raw)) anyAccepted = true
-                }
-                if (!anyAccepted) {
-                    Toast.makeText(this, "QR found but payload wasn't a recognized chunk", Toast.LENGTH_SHORT).show()
-                }
-                updateStatus()
             }
             .addOnFailureListener {
-                Toast.makeText(this, "QR decode failed: ${it.message}", Toast.LENGTH_SHORT).show()
+                try {
+                    Toast.makeText(this, "QR decode failed: ${it.message}", Toast.LENGTH_SHORT).show()
+                } finally {
+                    // Clean up resources even on failure
+                    bitmap.recycle()
+                    if (uri == pendingPhotoUri) {
+                        try {
+                            pendingPhotoFile.delete()
+                        } catch (e: Exception) {
+                            // Ignore cleanup errors
+                        }
+                    }
+                }
             }
     }
 

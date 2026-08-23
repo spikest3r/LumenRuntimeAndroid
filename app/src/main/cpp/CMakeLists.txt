@@ -28,6 +28,8 @@ target_include_directories(
 
 target_compile_options(lumen_native PRIVATE -Wall -Wextra)
 
+target_link_options(lumen_native PRIVATE -Wl,-z,max-page-size=16384)
+
 find_library(log-lib log)
 
 target_link_libraries(

@@ -6,6 +6,7 @@ plugins {
 android {
     namespace = "com.spikest3r.lumenruntime"
     compileSdk = 36
+    ndkVersion = "27.0.12077973"
 
     defaultConfig {
         applicationId = "com.spikest3r.lumenruntime"

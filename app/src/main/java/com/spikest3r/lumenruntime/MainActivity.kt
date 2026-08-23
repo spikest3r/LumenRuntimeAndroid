@@ -214,6 +214,10 @@ class MainActivity : AppCompatActivity() {
             if (lineCount <= maxConsoleLines) {
                 consoleLineCount = lineCount
                 consoleOutput.text = text
+                val consoleScroll = findViewById<ScrollView>(R.id.consoleScroll)
+                consoleScroll.post {
+                    consoleScroll.fullScroll(ScrollView.FOCUS_DOWN)
+                }
             } else {
                 if (isRunning) {
                     Log.d("LumenOutput", "reached limit")
