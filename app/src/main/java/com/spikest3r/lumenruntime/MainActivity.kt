@@ -111,12 +111,99 @@ class MainActivity : AppCompatActivity() {
                 showAlertDialog("Disassembly", disassembly)
                 true
             }
+            R.id.action_example -> {
+                showExamplesPopup()
+                true
+            }
             else -> super.onOptionsItemSelected(item)
         }
     }
 
     private fun launchQrActivity() {
         qrScanLauncher.launch(Intent(this, QrScanActivity::class.java))
+    }
+
+    private fun showExamplesPopup() {
+        val names = arrayOf("age", "fizzbuzz", "temperature", "infinite_loop")
+        val labels = arrayOf("Age Calculator", "FizzBuzz", "Temperature Converter", "Infinite Loop")
+        AlertDialog.Builder(this)
+            .setTitle("Examples")
+            .setItems(labels) { _, index -> loadExample(names[index]) }
+            .show()
+    }
+
+    private fun loadExample(exampleName: String) {
+        val example = when (exampleName) {
+            "age" -> """yearNow = 2026
+userYear = 0
+println 'Hello, world!'
+print 'Enter your birth year: '
+inputInt &userYear
+age = yearNow - userYear
+print 'Your age: '
+println age"""
+            "fizzbuzz" -> """print 'N='
+inputInt &x
+repeat x, n
+n = n + 1
+if n % 15 == 0
+println 'FizzBuzz'
+elif n % 5 == 0
+println 'Buzz'
+elif n % 3 == 0
+println 'Fizz'
+else
+println n
+endif
+endrepeat"""
+            "temperature" -> """temp = 0
+result = 0
+
+routine c2f
+result = temp * 9 / 5 + 32
+endroutine
+
+routine f2c
+result = temp - 32
+result = result * 5 / 9
+endroutine
+
+routine ask
+print 'Temparature: '
+endroutine
+
+routine show
+print 'Result: '
+println result
+endroutine
+
+println '1. C to F'
+println '2. F to C'
+print 'Select mode '
+mode = 0
+inputInt &mode
+if mode == 1
+call ask
+inputInt &temp
+call c2f
+call show
+elif mode == 2
+call ask
+inputInt &temp
+call f2c
+call show
+else
+println 'Incorrect mode'
+endif
+endif
+"""
+            "infinite_loop" -> """label repeat
+println 'Hello, world!'
+jump repeat"""
+            else -> ""
+        }
+        newFile()
+        editorField.setText(example)
     }
 
     private fun newFile() {

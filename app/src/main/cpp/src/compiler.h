@@ -4,7 +4,25 @@
 #include "types.h"
 #include "tokenizer.h"
 
-int compile(const std::string& script,
+int compile(std::string fileName,
+    CompilerData* compilerData,
+    std::string& debugData,
+    bool verbose = false, bool debugInfo = false
+);
+
+int compileFromFile(std::ifstream& file,
+    CompilerData* compilerData,
+    std::string& debugData,
+    bool verbose = false, bool debugInfo = false, std::string fileName = ""
+);
+
+int compileFromText(const std::string& text,
+    CompilerData* compilerData,
+    std::string& debugData,
+    bool verbose = false, bool debugInfo = false, std::string fileName = ""
+);
+
+int compileFromScript(const std::string& script,
     CompilerData* compilerData,
     std::string& debugData
 );

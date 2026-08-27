@@ -14,7 +14,7 @@ bool BinaryProgram::save(const std::string& path) {
 bool BinaryProgram::save(std::ostream& out) {
     if (!out) return false;
 
-    unsigned char sig[2] = {0xFE, 0xFE};
+    unsigned char sig[2] = {0xFE, 0xFF};
     out.write(reinterpret_cast<char*>(sig), 2);
 
     // bytecode
@@ -66,8 +66,9 @@ bool BinaryProgram::load(std::istream& in) {
     bool isV3 = (sig[0] == 0xFE && sig[1] == 0xFC);
     bool isV4 = (sig[0] == 0xFE && sig[1] == 0xFD);
     bool isV5 = (sig[0] == 0xFE && sig[1] == 0xFE);
+    bool isV6 = (sig[0] == 0xFE && sig[1] == 0xFF);
 
-    if (!isV2 && !isV3 && !isV4 && !isV5) {
+    if (!isV2 && !isV3 && !isV4 && !isV5 && !isV6) {
         LOGE("Invalid signature");
         if (sig[0] == 0xFE && sig[1] == 0xFA) {
             LOGE("v1 Precompiled Lumen binaries are not compatible with v2+ Lumen runtime");

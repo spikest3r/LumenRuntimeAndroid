@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/example_age"
+        android:title="Age Calculator" />
+    <item
+        android:id="@+id/example_fizzbuzz"
+        android:title="FizzBuzz" />
+    <item
+        android:id="@+id/example_temperature"
+        android:title="Temperature Converter" />
+    <item
+        android:id="@+id/example_infinite_loop"
+        android:title="Infinite Loop" />
+</menu>

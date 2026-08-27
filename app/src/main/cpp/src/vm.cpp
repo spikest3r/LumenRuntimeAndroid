@@ -1,6 +1,4 @@
 #include "vm.h"
-#include <jni.h>
-#include "../jni_bridge.h"
 
 inline uint32_t readU32(const std::vector<uint8_t>& bytecode, size_t& pc)
 {
@@ -20,7 +18,8 @@ int64_t getInt(const Variant& v) {
 
 double getNumeric(const Variant& v) {
     if (v.type == TAG_FLOAT) return std::get<double>(v.data);
-    return static_cast<double>(std::get<int64_t>(v.data));
+    if (v.type == TAG_INT) return static_cast<double>(std::get<int64_t>(v.data));
+    return 0.0;
 }
 
 bool isFloatVariant(const Variant& a, const Variant& b) {
@@ -30,9 +29,6 @@ bool isFloatVariant(const Variant& a, const Variant& b) {
 int run(
     VMProgramData* progData
 ) {
-    consoleOut.clear();
-    g_stopRequested.store(false, std::memory_order_relaxed);
-
     VMExecutionData execData;
     execData.PC = 0;
     execData.routineBase = 0;
@@ -40,22 +36,18 @@ int run(
     execData.variables.resize(progData->variableCount);
 
     while(true) {
-        if (g_stopRequested.load(std::memory_order_relaxed)) {
-            break;
-        }
-
         auto opcode = progData->bytecode[execData.PC];
         int offset = getOpCodeOffset(opcode);
-        
+
         int result = execute(progData, &execData);
 
-        if(execData.halt || result == -1) 
+        if(execData.halt || result == -1)
             break;
         execData.PC = result;
     }
-
     return 0;
 }
+
 
 int execute(
     VMProgramData* progData,
@@ -190,6 +182,10 @@ int execute(
     }
     break;
     case 0xA0: { // ADD
+        if(execData->stack.size() < 2) {
+            execData->stack.push_back({TAG_INT, 0});
+            break;
+        }
         Variant b = execData->stack.back(); execData->stack.pop_back();
         Variant a = execData->stack.back(); execData->stack.pop_back();
         Variant result;
@@ -205,6 +201,10 @@ int execute(
         break;
     }
     case 0xA1: { // SUB
+        if(execData->stack.size() < 2) {
+            execData->stack.push_back({TAG_INT, 0});
+            break;
+        }
         Variant b = execData->stack.back(); execData->stack.pop_back();
         Variant a = execData->stack.back(); execData->stack.pop_back();
         Variant result;
@@ -220,6 +220,10 @@ int execute(
         break;
     }
     case 0xA2: { // MUL
+        if(execData->stack.size() < 2) {
+            execData->stack.push_back({TAG_INT, 0});
+            break;
+        }
         Variant b = execData->stack.back(); execData->stack.pop_back();
         Variant a = execData->stack.back(); execData->stack.pop_back();
         Variant result;
@@ -235,6 +239,10 @@ int execute(
         break;
     }
     case 0xA3: { // DIV
+        if(execData->stack.size() < 2) {
+            execData->stack.push_back({TAG_INT, 0});
+            break;
+        }
         Variant b = execData->stack.back(); execData->stack.pop_back();
         Variant a = execData->stack.back(); execData->stack.pop_back();
         Variant result;
@@ -244,6 +252,10 @@ int execute(
         break;
     }
     case 0xA4: { // POW
+        if(execData->stack.size() < 2) {
+            execData->stack.push_back({TAG_INT, 0});
+            break;
+        }
         Variant b = execData->stack.back(); execData->stack.pop_back();
         Variant a = execData->stack.back(); execData->stack.pop_back();
         Variant result;
@@ -259,6 +271,10 @@ int execute(
         break;
     }
     case 0xA5: { // MOD
+        if(execData->stack.size() < 2) {
+            execData->stack.push_back({TAG_INT, 0});
+            break;
+        }
         Variant b = execData->stack.back(); execData->stack.pop_back();
         Variant a = execData->stack.back(); execData->stack.pop_back();
         Variant result;
@@ -273,6 +289,82 @@ int execute(
         execData->stack.push_back(result);
         break;
     }
+    case 0xA6: { // INC
+        if (!execData->stack.empty()) {
+            auto* x = &execData->stack.back();
+
+            switch (x->type) {
+            case TAG_FLOAT:
+                std::get<double>(x->data)++;
+                break;
+
+            case TAG_INT:
+                std::get<int64_t>(x->data)++;
+                break;
+
+            case TAG_STRING:
+                break;
+            }
+        }
+        break;
+    }
+    case 0xA7: { // DEC
+        if (!execData->stack.empty()) {
+            auto* x = &execData->stack.back();
+
+            switch (x->type) {
+            case TAG_FLOAT:
+                std::get<double>(x->data)--;
+                break;
+
+            case TAG_INT:
+                std::get<int64_t>(x->data)--;
+                break;
+
+            case TAG_STRING:
+                break;
+            }
+        }
+        break;
+    }
+    case 0xA8: { // INCV
+        auto value = progData->bytecode[execData->PC + 1];
+        Variant* x = &execData->variables[value];
+
+        switch (x->type) {
+        case TAG_FLOAT:
+            std::get<double>(x->data)++;
+            break;
+
+        case TAG_INT:
+            std::get<int64_t>(x->data)++;
+            break;
+
+        case TAG_STRING:
+            break;
+        }
+
+        break;
+    }
+    case 0xA9: { // DECV
+        auto value = progData->bytecode[execData->PC + 1];
+        Variant* x = &execData->variables[value];
+
+        switch (x->type) {
+        case TAG_FLOAT:
+            std::get<double>(x->data)--;
+            break;
+
+        case TAG_INT:
+            std::get<int64_t>(x->data)--;
+            break;
+
+        case TAG_STRING:
+            break;
+        }
+
+        break;
+    }
     case 0xB0: // ==
     case 0xB1: // >
     case 0xB2: // <
@@ -280,8 +372,14 @@ int execute(
     case 0xB4: // <=
     case 0xB5: // !=
     {
-        Variant b = execData->stack.back(); execData->stack.pop_back();
-        Variant a = execData->stack.back(); execData->stack.pop_back();
+        Variant a, b;
+        if(execData->stack.size() < 2) {
+            a = {TAG_INT, 0xFEEDFACE};
+            b = {TAG_INT, 0xDEADBEEF};
+        } else {
+            b = execData->stack.back(); execData->stack.pop_back();
+            a = execData->stack.back(); execData->stack.pop_back();
+        }
         int falseIndex = progData->bytecode[execData->PC + 1];
 
         bool result = false;

@@ -90,7 +90,7 @@ Java_com_spikest3r_lumenruntime_LumenBridge_compileSource(
     const char *src = env->GetStringUTFChars(source, nullptr);
 
     CompilerData compilerData;
-    int status = compile(src, &compilerData, debugData);
+    int status = compileFromText(src, &compilerData, debugData);
 
     if(status != 0) {
         consoleOut.vmPrint("Compilation failed!");

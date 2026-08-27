@@ -139,7 +139,10 @@ std::string disassemble(std::vector<uint8_t> bytecode,
                 }
             }
             break;
-
+        case 0xA6:
+        case 0xA7:
+        case 0xA8:
+        case 0xA9:
         case 0x02: // POP / STORE
             if (offset > 1) {
                 uint8_t varIdx = bytecode[PC + 1];

@@ -13,6 +13,11 @@
             app:showAsAction="never" />
 
     <item
+            android:id="@+id/action_example"
+            android:title="Examples"
+            app:showAsAction="never" />
+
+    <item
             android:id="@+id/action_clear_console"
             android:title="Clear Console"
             app:showAsAction="never" />
