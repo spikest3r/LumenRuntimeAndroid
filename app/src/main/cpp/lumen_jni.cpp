@@ -19,7 +19,6 @@
 
 static BinaryProgram binaryProgram;
 static bool isCompiled = false;
-static std::string debugData;
 
 std::atomic<bool> g_stopRequested{false};
 
@@ -44,7 +43,7 @@ Java_com_spikest3r_lumenruntime_LumenBridge_disassemble(
             binaryProgram.bytecode,
             binaryProgram.stringPool,
             binaryProgram.constPool,
-            debugData
+            binaryProgram.debugData
         ) : "There is nothing to disassemble";
     auto result = env->NewStringUTF(disassembly.c_str());
     return result;
@@ -90,7 +89,7 @@ Java_com_spikest3r_lumenruntime_LumenBridge_compileSource(
     const char *src = env->GetStringUTFChars(source, nullptr);
 
     CompilerData compilerData;
-    int status = compileFromText(src, &compilerData, debugData);
+    int status = compileFromText(src, &compilerData);
 
     if(status != 0) {
         consoleOut.vmPrint("Compilation failed!");

@@ -4,27 +4,27 @@
 #include "types.h"
 #include "tokenizer.h"
 
+struct CompileState;
+
+struct Function {
+    uint8_t opcode;
+    uint8_t argCount;
+    bool returnable;
+};
+
 int compile(std::string fileName,
     CompilerData* compilerData,
-    std::string& debugData,
     bool verbose = false, bool debugInfo = false
 );
 
 int compileFromFile(std::ifstream& file,
     CompilerData* compilerData,
-    std::string& debugData,
-    bool verbose = false, bool debugInfo = false, std::string fileName = ""
+    bool verbose = false, bool debugInfo = false, std::string fileName = "", CompileState* prevState = nullptr
 );
 
 int compileFromText(const std::string& text,
     CompilerData* compilerData,
-    std::string& debugData,
     bool verbose = false, bool debugInfo = false, std::string fileName = ""
-);
-
-int compileFromScript(const std::string& script,
-    CompilerData* compilerData,
-    std::string& debugData
 );
 
 void compileExpression(

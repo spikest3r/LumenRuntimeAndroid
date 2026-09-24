@@ -11,13 +11,19 @@ add_library(
     SHARED
     lumen_jni.cpp
     nativeinput.cpp
-    ${LUMEN_SRC_DIR}/vm.cpp
     ${LUMEN_SRC_DIR}/programfile.cpp
     ${LUMEN_SRC_DIR}/helpers.cpp
-    ${LUMEN_SRC_DIR}/vmfuncmap.cpp
+    ${LUMEN_SRC_DIR}/vm/memoryallocator.cpp
+    ${LUMEN_SRC_DIR}/vm/translator.cpp
+    ${LUMEN_SRC_DIR}/vm/vm.cpp
+    ${LUMEN_SRC_DIR}/vm/vmfuncmap.cpp
     ${LUMEN_SRC_DIR}/tokenizer.cpp
-    ${LUMEN_SRC_DIR}/compiler.cpp
-    ${LUMEN_SRC_DIR}/compiler_math.cpp
+    ${LUMEN_SRC_DIR}/compiler/compiler.cpp
+    ${LUMEN_SRC_DIR}/compiler/compiler_finalize.cpp
+    ${LUMEN_SRC_DIR}/compiler/compiler_helpers.cpp
+    ${LUMEN_SRC_DIR}/compiler/compiler_statement.cpp
+    ${LUMEN_SRC_DIR}/compiler/compiler_tables.cpp
+    ${LUMEN_SRC_DIR}/compiler/exprparse.cpp
     ${LUMEN_SRC_DIR}/disassembler.cpp
 )
 

@@ -40,6 +40,11 @@ bool BinaryProgram::save(std::ostream& out) {
     // variable index
     out.write(reinterpret_cast<char*>(&variableCount), sizeof(int));
 
+    // debug data
+    int debugDataSize = (int)debugData.size();
+    out.write(reinterpret_cast<char*>(&debugDataSize), sizeof(int));
+    out.write(debugData.data(), debugDataSize);
+
     return true;
 }
 
@@ -52,7 +57,7 @@ bool BinaryProgram::load(const std::string& path) {
 bool BinaryProgram::load(std::istream& in) {
     if (!in) return false;
 
-// signature
+    // signature
     unsigned char sig[2];
     in.read(reinterpret_cast<char*>(sig), 2);
 
@@ -61,6 +66,7 @@ bool BinaryProgram::load(std::istream& in) {
     // FE FC (v2.1) - constPool of double
     // FE FD (v2.2) - 32-bit addressing
     // FE FE (v3)
+    // FE FF (v4) - new opcodes
 
     bool isV2 = (sig[0] == 0xFE && sig[1] == 0xFB);
     bool isV3 = (sig[0] == 0xFE && sig[1] == 0xFC);
@@ -119,6 +125,16 @@ bool BinaryProgram::load(std::istream& in) {
 
     // variable count
     in.read(reinterpret_cast<char*>(&variableCount), sizeof(int));
+
+    // debug data
+    // Optional so binaries produced without debugData remain loadable.
+    debugData.clear();
+
+    int debugDataSize = 0;
+    if (in.read(reinterpret_cast<char*>(&debugDataSize), sizeof(int))) {
+        debugData.resize(debugDataSize);
+        in.read(debugData.data(), debugDataSize);
+    }
 
     return true;
 }
